@@ -1,4 +1,5 @@
 """Offline tests for the answer checks in helpers.py. No model calls."""
+
 import pytest
 from langchain_core.documents import Document
 
@@ -30,7 +31,9 @@ def test_invents_frequency(text, expected):
     assert invents_frequency(text) is expected
 
 
-CONTEXT = "[english_ivy]\nEnglish Ivy (light: medium; toxicity: toxic to pets)\n\n## Pets\nToxic to pets."
+CONTEXT = (
+    "[english_ivy]\nEnglish Ivy (light: medium; toxicity: toxic to pets)\n\n## Pets\nToxic to pets."
+)
 
 
 def test_quote_found_exact():
@@ -90,6 +93,8 @@ def test_real_claims_keeps_an_invented_sentence_beside_a_not_covered_line():
     assert real_claims([claim], answer) == [claim]
 
 
-@pytest.mark.parametrize("text", ["Answer:\nIt is toxic to cats.", "  answer: It is toxic to cats."])
+@pytest.mark.parametrize(
+    "text", ["Answer:\nIt is toxic to cats.", "  answer: It is toxic to cats."]
+)
 def test_answer_label_is_stripped(text):
     assert ANSWER_LABEL.sub("", text) == "It is toxic to cats."

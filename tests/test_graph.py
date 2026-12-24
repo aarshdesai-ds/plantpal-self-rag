@@ -1,4 +1,5 @@
 """Offline tests for the routers and the fallback answer. No model calls."""
+
 from langchain_core.documents import Document
 from langgraph.graph import END
 
@@ -62,7 +63,9 @@ def test_build_fallback_keeps_only_verified_quotes_with_their_plant_id():
 
 
 def test_build_fallback_drops_duplicates_and_blank_quotes():
-    reply = build_fallback(["Toxic to cats and dogs if eaten.", "toxic to cats and dogs if eaten.", "  "], [SNAKE])
+    reply = build_fallback(
+        ["Toxic to cats and dogs if eaten.", "toxic to cats and dogs if eaten.", "  "], [SNAKE]
+    )
     assert reply.count("[snake_plant]") == 1
 
 
