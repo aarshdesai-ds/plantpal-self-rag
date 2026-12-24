@@ -3,11 +3,11 @@ from langchain_core.documents import Document
 from typing import TypedDict, List, Literal
 from dotenv import load_dotenv
 import re
-from src.utils.config import config
-from src.retrieval.retriever import store, retriever
-from src.llm.llm_client import (llm, decide_chain, direct_chain, answer_chain, relevance_chain,
+from plantpal.utils.config import config
+from plantpal.retrieval.retriever import store, retriever
+from plantpal.llm.llm_client import (llm, decide_chain, direct_chain, answer_chain, relevance_chain,
                                 support_chain, revise_chain, useful_chain, rewrite_chain)
-from src.utils.helpers import (FEED_WORDS, FREQUENCY, NOT_A_CLAIM, ANSWER_LABEL, real_claims,
+from plantpal.utils.helpers import (FEED_WORDS, FREQUENCY, NOT_A_CLAIM, ANSWER_LABEL, real_claims,
                                invents_frequency, format_docs, quote_found, bullet_list)
 
 load_dotenv()

@@ -2,9 +2,9 @@ from typing import Literal
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
-from src.prompts.prompt_templates import (decide_prompt, direct_prompt, answer_prompt, relevance_prompt,
+from plantpal.prompts.prompt_templates import (decide_prompt, direct_prompt, answer_prompt, relevance_prompt,
                                           support_prompt, revise_prompt, useful_prompt, rewrite_prompt)
-from src.utils.config import config
+from plantpal.utils.config import config
 
 load_dotenv()
 

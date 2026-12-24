@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
-from src.vectordb.vector_store import load_store
-from src.utils.config import config
+from plantpal.vectordb.vector_store import load_store
+from plantpal.utils.config import config
 
 load_dotenv()
 

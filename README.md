@@ -104,7 +104,7 @@ light: low to bright indirect
 toxicity: toxic to cats and dogs
 ```
 
-`src/ingestion/ingest.py` stores each sheet whole, with a header line at the top of its text ("Snake Plant (light: low to bright indirect; toxicity: toxic to cats and dogs)"), so the toxicity is in the text the model reads, not only in the metadata.
+`src/plantpal/ingestion/ingest.py` stores each sheet whole, with a header line at the top of its text ("Snake Plant (light: low to bright indirect; toxicity: toxic to cats and dogs)"), so the toxicity is in the text the model reads, not only in the metadata.
 
 **Planted traps:**
 
@@ -238,16 +238,17 @@ The rewrites themselves were good: they added real alternative names ("snake pla
 plantpal/
 │
 ├── README.md
-├── requirements.txt
+├── requirements.txt        # Exact versions of every installed package
+├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
 ├── config.yaml             # Models, store, retrieval k, revision and rewrite limits, eval path
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   └── plants/             # 20 synthetic care sheets with front matter
 │
-├── src/
+├── src/plantpal/           # The installable package: import plantpal
 │   ├── ingestion/
-│   │   ├── ingest.py       # Builds the store, with free checks: python -m src.ingestion.ingest
+│   │   ├── ingest.py       # Builds the store, with free checks: python -m plantpal.ingestion.ingest
 │   │   └── loader.py       # Reads the care sheets and their front matter, toxicity in the text
 │   ├── vectordb/vector_store.py    # Care sheets → Chroma (kb_db/), one document per sheet
 │   ├── retrieval/retriever.py      # The Chroma retriever
@@ -280,26 +281,29 @@ venv\Scripts\activate
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
+
+The first line installs the exact versions this project was built with. The second installs the project itself as the `plantpal` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling.
 
 2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, `k` and the revision limits are in `config.yaml`. Run every command from the project root.
 
 3. Build the care sheet store (one embedding call). To rebuild it, delete `kb_db` first rather than running the ingest over an existing store:
 
 ```bash
-python -m src.ingestion.ingest
+python -m plantpal.ingestion.ingest
 ```
 
 4. Run the free checks (39 checks, no model calls):
 
 ```bash
-python -m src.graph.self_rag_graph
+python -m plantpal.graph.self_rag_graph
 ```
 
 5. Run all 20 questions through the full graph (about 150 `gpt-4o-mini` calls):
 
 ```bash
-python -m src.graph.self_rag_graph step3
+python -m plantpal.graph.self_rag_graph step3
 ```
 
 ---
@@ -312,7 +316,7 @@ python -m src.graph.self_rag_graph step3
 - **Revise is inconsistent.** On the same question, it sometimes removes an invented claim and sometimes keeps it. The fallback makes this safe, but a fallback reply of verified quotes is less readable.
 - **The fallback can be noisy.** It quotes all verified evidence, which may include facts not asked about, or the sheet's header line.
 - **Retrying a missing plant costs calls.** An orchid question is rewritten once before ending "not covered".
-- **The search index can go stale** if `src/ingestion/ingest.py` is run over an existing store. Delete `kb_db` before rebuilding.
+- **The search index can go stale** if `src/plantpal/ingestion/ingest.py` is run over an existing store. Delete `kb_db` before rebuilding.
 - **The evaluation is small and synthetic.** 20 questions written by the same hand as the sheets, one model, one run per change.
 
 ---
