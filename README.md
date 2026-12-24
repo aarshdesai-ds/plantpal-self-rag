@@ -104,7 +104,7 @@ light: low to bright indirect
 toxicity: toxic to cats and dogs
 ```
 
-`ingest.py` stores each sheet whole, with a header line at the top of its text ("Snake Plant (light: low to bright indirect; toxicity: toxic to cats and dogs)"), so the toxicity is in the text the model reads, not only in the metadata.
+`src/ingestion/ingest.py` stores each sheet whole, with a header line at the top of its text ("Snake Plant (light: low to bright indirect; toxicity: toxic to cats and dogs)"), so the toxicity is in the text the model reads, not only in the metadata.
 
 **Planted traps:**
 
@@ -117,7 +117,7 @@ toxicity: toxic to cats and dogs
 
 ### The question set
 
-`eval/questions.jsonl` has 20 labelled questions:
+`eval_data/questions.jsonl` has 20 labelled questions:
 
 | Group | Rows | Expected |
 |---|---|---|
@@ -239,15 +239,26 @@ plantpal/
 │
 ├── README.md
 ├── requirements.txt
+├── config.yaml             # Models, store, retrieval k, revision and rewrite limits, eval path
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   └── plants/             # 20 synthetic care sheets with front matter
 │
-├── ingest.py               # Care sheets → Chroma (kb_db/), one document per sheet, toxicity in the text
-├── self_rag_graph.py       # State, prompts, all nodes, routers and the graph, with free checks and the step3 run
+├── src/
+│   ├── ingestion/
+│   │   ├── ingest.py       # Builds the store, with free checks: python -m src.ingestion.ingest
+│   │   └── loader.py       # Reads the care sheets and their front matter, toxicity in the text
+│   ├── vectordb/vector_store.py    # Care sheets → Chroma (kb_db/), one document per sheet
+│   ├── retrieval/retriever.py      # The Chroma retriever
+│   ├── prompts/prompt_templates.py # The decide, direct, answer, relevance, support, revise, useful and rewrite prompts
+│   ├── llm/llm_client.py   # The model, the output schemas and the chains
+│   ├── utils/
+│   │   ├── config.py       # Reads config.yaml
+│   │   └── helpers.py      # Text checks: invented frequencies, real claims, quote matching
+│   └── graph/self_rag_graph.py     # State, nodes, routers and the graph, with free checks and the step3 run
 │
-└── eval/
+└── eval_data/
     └── questions.jsonl     # 20 labelled questions (general, answerable, partly missing, not in library, vague)
 ```
 
@@ -271,24 +282,24 @@ venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-2. Create a `.env` file with your `OPENAI_API_KEY`.
+2. Create a `.env` file with your `OPENAI_API_KEY`. Settings such as the model, `k` and the revision limits are in `config.yaml`. Run every command from the project root.
 
 3. Build the care sheet store (one embedding call). To rebuild it, delete `kb_db` first rather than running the ingest over an existing store:
 
 ```bash
-python ingest.py
+python -m src.ingestion.ingest
 ```
 
 4. Run the free checks (39 checks, no model calls):
 
 ```bash
-python self_rag_graph.py
+python -m src.graph.self_rag_graph
 ```
 
 5. Run all 20 questions through the full graph (about 150 `gpt-4o-mini` calls):
 
 ```bash
-python self_rag_graph.py step3
+python -m src.graph.self_rag_graph step3
 ```
 
 ---
@@ -301,7 +312,7 @@ python self_rag_graph.py step3
 - **Revise is inconsistent.** On the same question, it sometimes removes an invented claim and sometimes keeps it. The fallback makes this safe, but a fallback reply of verified quotes is less readable.
 - **The fallback can be noisy.** It quotes all verified evidence, which may include facts not asked about, or the sheet's header line.
 - **Retrying a missing plant costs calls.** An orchid question is rewritten once before ending "not covered".
-- **The search index can go stale** if `ingest.py` is run over an existing store. Delete `kb_db` before rebuilding.
+- **The search index can go stale** if `src/ingestion/ingest.py` is run over an existing store. Delete `kb_db` before rebuilding.
 - **The evaluation is small and synthetic.** 20 questions written by the same hand as the sheets, one model, one run per change.
 
 ---
