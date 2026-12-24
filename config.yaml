@@ -1,0 +1,26 @@
+# PlantPal settings, read by src/utils/config.py.
+# Paths are relative to the project root. Run every command from the project root.
+
+llm:
+  model: gpt-4o-mini
+  temperature: 0
+
+embeddings:
+  model: text-embedding-3-small
+
+vectordb:
+  collection_name: plants
+  persist_directory: kb_db
+
+data:
+  plants_folder: data/plants
+
+retrieval:
+  k: 4
+
+graph:
+  max_revisions: 1
+  max_rewrites: 1
+
+eval:
+  questions_path: eval_data/questions.jsonl
