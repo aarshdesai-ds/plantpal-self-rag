@@ -1,14 +1,34 @@
-from langgraph.graph import StateGraph, START, END
-from langchain_core.documents import Document
-from typing import TypedDict, List, Literal
-from dotenv import load_dotenv
 import re
+from typing import List, Literal, TypedDict
+
+from dotenv import load_dotenv
+from langchain_core.documents import Document
+from langgraph.graph import END, START, StateGraph
+
+from plantpal.llm.llm_client import (
+    answer_chain,
+    decide_chain,
+    direct_chain,
+    llm,
+    relevance_chain,
+    revise_chain,
+    rewrite_chain,
+    support_chain,
+    useful_chain,
+)
+from plantpal.retrieval.retriever import retriever, store
 from plantpal.utils.config import config
-from plantpal.retrieval.retriever import store, retriever
-from plantpal.llm.llm_client import (llm, decide_chain, direct_chain, answer_chain, relevance_chain,
-                                support_chain, revise_chain, useful_chain, rewrite_chain)
-from plantpal.utils.helpers import (FEED_WORDS, FREQUENCY, NOT_A_CLAIM, ANSWER_LABEL, real_claims,
-                               invents_frequency, format_docs, quote_found, bullet_list)
+from plantpal.utils.helpers import (
+    ANSWER_LABEL,
+    FEED_WORDS,
+    FREQUENCY,
+    NOT_A_CLAIM,
+    bullet_list,
+    format_docs,
+    invents_frequency,
+    quote_found,
+    real_claims,
+)
 
 load_dotenv()
 
@@ -142,7 +162,7 @@ def route_after_use(state: GraphState) -> Literal['__end__', "rewrite_query"]:
     elif state.get("rewrites", 0) < MAX_REWRITES:
         return "rewrite_query"
     return END
-    
+
 def rewrite_query(state: GraphState):
     previous = state.get("retrieval_query") or state['question']
     question = state['question']
@@ -199,8 +219,8 @@ graph.add_edge("no_answer", END)
 
 app = graph.compile()
 if __name__ == "__main__":
-    import sys
     import json
+    import sys
 
     print("--- graph (free) ---")
     print(sorted(app.get_graph().nodes))

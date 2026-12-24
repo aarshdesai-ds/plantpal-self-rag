@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+
 from plantpal.vectordb.vector_store import build_store, load_store
 
 load_dotenv()

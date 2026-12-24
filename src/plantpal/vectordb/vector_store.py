@@ -1,7 +1,9 @@
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
+
 from plantpal.ingestion.loader import load_plants
 from plantpal.utils.config import config
+
 
 def build_store():
     docs = load_plants()
