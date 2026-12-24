@@ -259,6 +259,11 @@ plantpal/
 │   │   └── helpers.py      # Text checks: invented frequencies, real claims, quote matching
 │   └── graph/self_rag_graph.py     # State, nodes, routers and the graph, with free checks and the step3 run
 │
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_helpers.py     # invents_frequency, real_claims, quote_found, bullet_list, format_docs
+│   ├── test_graph.py       # The four routers and the fallback answer
+│   └── test_loader.py      # Front matter and the 20 care sheets
+│
 └── eval_data/
     └── questions.jsonl     # 20 labelled questions (general, answerable, partly missing, not in library, vague)
 ```
@@ -298,6 +303,12 @@ python -m plantpal.ingestion.ingest
 
 ```bash
 python -m plantpal.graph.self_rag_graph
+```
+
+The same kind of checks also run as pytest tests, offline and free (they leave out the vector-store search):
+
+```bash
+python -m pytest -m "not llm"
 ```
 
 5. Run all 20 questions through the full graph (about 150 `gpt-4o-mini` calls):
