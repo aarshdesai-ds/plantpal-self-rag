@@ -240,6 +240,7 @@ plantpal/
 ├── README.md
 ├── requirements.txt        # Exact versions of every installed package
 ├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
+├── .github/workflows/ci.yml # CI: lint, format check and offline tests on every pull request
 ├── config.yaml             # Models, store, retrieval k, revision and rewrite limits, eval path
 ├── .env                    # Not committed: OPENAI_API_KEY (and LangSmith keys, if used)
 │
@@ -310,6 +311,16 @@ The same kind of checks also run as pytest tests, offline and free (they leave o
 ```bash
 python -m pytest -m "not llm"
 ```
+
+Before you push, run the same checks CI runs. `ruff format .` fixes the layout for you; `ruff check --fix .` fixes what it safely can:
+
+```bash
+ruff format .
+ruff check .
+python -m pytest -m "not llm"
+```
+
+GitHub Actions runs these three checks on every pull request and every push to `master` (see `.github/workflows/ci.yml`). A green tick on the pull request means they all passed.
 
 5. Run all 20 questions through the full graph (about 150 `gpt-4o-mini` calls):
 
